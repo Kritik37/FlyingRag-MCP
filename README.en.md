@@ -1,6 +1,6 @@
 # Flying RAG MCP
 
-[![CI](https://github.com/Kritik37/flying-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/Kritik37/flying-rag/actions/workflows/ci.yml)
+[![CI](https://github.com/Kritik37/FlyingRag-MCP/actions/workflows/ci.yml/badge.svg)](https://github.com/Kritik37/FlyingRag-MCP/actions/workflows/ci.yml)
 ![Python 3.12 | 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-blue)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -22,8 +22,8 @@ machine. The search vocabulary is tuned for Russian documents.
 You need Python 3.12 or 3.13.
 
 ```sh
-git clone https://github.com/Kritik37/flying-rag.git
-cd flying-rag
+git clone https://github.com/Kritik37/FlyingRag-MCP.git
+cd FlyingRag-MCP
 ```
 
 **Windows (PowerShell)**
