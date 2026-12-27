@@ -1,0 +1,144 @@
+name: CI
+
+# macOS runner minutes are billed at 10x on private repositories and once
+# exhausted the account's whole Actions quota. macOS runs only on demand:
+# Actions -> CI -> Run workflow with "macos" ticked.
+# Changes only to docs/**, **/*.md, golden/** or reports/** start no run.
+on:
+  push:
+    branches: [main, asus/unified-p2]
+    tags: ["v*"]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "golden/**"
+      - "reports/**"
+  pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
+      - "golden/**"
+      - "reports/**"
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: "Also run on macOS (10x billed minutes)"
+        type: boolean
+        default: false
+
+# A newer push to the same branch or PR makes the running check obsolete.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.macos && '["windows-latest", "ubuntu-latest", "macos-latest"]' || '["windows-latest", "ubuntu-latest"]') }}
+        python: ["3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install . pytest
+
+      - name: Check installed console entry point and packaged resources
+        shell: bash
+        run: |
+          cd "$RUNNER_TEMP"
+          flying-rag-mcp --init "Проверка установки"
+          python -c "from config_loader import shared_file; from chunker.vocab import use_bundled_vocab; assert shared_file('config/retrieval_terms.yaml').is_file() and use_bundled_vocab()"
+          python -m pip check
+          flying-rag-demo
+
+      - name: Provide config from example
+        shell: bash
+        run: cp config.example.yaml config.yaml
+
+      - name: Run the test suite
+        env:
+          PYTHONIOENCODING: utf-8
+        run: python -m pytest -q -p no:cacheprovider tests
+
+      - name: Compile core modules
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          python -m py_compile main.py indexer.py reindex_all.py embedder\client.py embedder\batcher.py chunker\semantic.py storage\vector_store.py storage\metadata_db.py storage\graph.py storage\rules_maintenance.py rag_server\tools.py rag_server\server.py rag_server\query_planner.py rag_server\rerank_policy.py rag_server\retrieval_quality.py structured_values\extractor.py structured_values\report.py scripts\extract_structured_values.py scripts\dedup_engineering_rules.py backfill_rules.py
+
+  # A user's home, project folder or venv often has Cyrillic and spaces in it.
+  # Install from such a folder into such a folder, then run the demo: it
+  # indexes two fictional files and asks one question over MCP stdio.
+  # Windows only by default; all three systems when "macos" is ticked.
+  install-unicode-path:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.macos && '["windows-latest", "ubuntu-latest", "macos-latest"]' || '["windows-latest"]') }}
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONIOENCODING: utf-8
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Copy the source to a folder with Cyrillic and spaces
+        shell: python
+        run: |
+          import os, shutil
+          dest = os.path.join(os.environ["RUNNER_TEMP"], "Тест установки", "исходники flying rag")
+          shutil.copytree(".", dest, ignore=shutil.ignore_patterns(".git"))
+
+      - name: Install with install.ps1 and run the demo (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'Тест установки'
+          & (Join-Path $root 'исходники flying rag/install.ps1') -VenvPath (Join-Path $root 'env') -HomeDir (Join-Path $root 'home')
+          if ($LASTEXITCODE) { throw 'install.ps1 failed' }
+          Set-Location $root
+          & (Join-Path $root 'env/Scripts/python.exe') -m rag_server.demo
+          if ($LASTEXITCODE) { throw 'demo failed' }
+          & (Join-Path $root 'env/Scripts/flying-rag-demo.exe')
+          if ($LASTEXITCODE) { throw 'flying-rag-demo failed' }
+
+      - name: Install into a venv and run the demo (Linux, macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/Тест установки"
+          python -m venv "$root/env"
+          "$root/env/bin/python" -m pip install --upgrade pip
+          "$root/env/bin/python" -m pip install "$root/исходники flying rag"
+          "$root/env/bin/python" -m pip check
+          cd "$root"
+          "$root/env/bin/flying-rag-mcp" --init "$root/home"
+          "$root/env/bin/python" -m rag_server.demo
+
+      - name: Install with pipx as the README says (Linux, macOS)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/Тест установки"
+          export PIPX_HOME="$root/pipx home" PIPX_BIN_DIR="$root/pipx bin"
+          pipx install "$root/исходники flying rag"
+          cd "$root"
+          "$PIPX_BIN_DIR/flying-rag-demo"

@@ -1,0 +1,829 @@
+{
+ "schema": "flying_rag.agent_tasks.v1",
+ "note": [
+  "50 задач для агентного замера (план, «Уровень 2»): 10 на смысловой поиск, 8 пунктов, 7 шифров, 7 таблиц, 6 комплексных, 5 по чертежам, 7 без ответа.",
+  "status: draft — разметку expect надо проверить и дополнить по своему корпусу; verified — проверено; from_eval_55 — взято из категорий absent_norm/absent_clause scripts/eval_paired_55.py.",
+  "fill — какие поля expect ещё пустые и их надо заполнить: docs (обозначение или часть имени файла), clause, page, number и unit.",
+  "Формулировки задач правьте под то, как вы спрашиваете на самом деле; проектные задачи (шифры, таблицы, чертежи) замените на свой объект.",
+  "Заполненное поле проверяется автоматически, пустое не проверяется. Итог можно поправить руками в колонке manual файла scores.csv."
+ ],
+ "groups": {
+  "semantic": 10,
+  "clause": 8,
+  "identifier": 7,
+  "table": 7,
+  "complex": 6,
+  "drawing": 5,
+  "absent": 7
+ },
+ "tasks": [
+  {
+   "id": "sem-01",
+   "group": "semantic",
+   "prompt": "В каких случаях нужно предусматривать удаление дыма из коридоров? Дай ссылку на пункт и страницу.",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "clause, page"
+  },
+  {
+   "id": "sem-02",
+   "group": "semantic",
+   "prompt": "Когда можно не делать систему удаления продуктов горения из коридора? Укажи пункт.",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "exception",
+   "fill": "clause, page"
+  },
+  {
+   "id": "sem-03",
+   "group": "semantic",
+   "prompt": "Какие требования к подаче наружного воздуха в лестничные клетки при пожаре?",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "clause, page"
+  },
+  {
+   "id": "sem-04",
+   "group": "semantic",
+   "prompt": "Как определяется расход приточного воздуха в помещении? Нужен пункт нормы.",
+   "expect": {
+    "docs": [
+     "СП 60.13330"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "clause, page"
+  },
+  {
+   "id": "sem-05",
+   "group": "semantic",
+   "prompt": "Можно ли использовать тепло удаляемого воздуха для подогрева приточного и с какими ограничениями?",
+   "expect": {
+    "docs": [
+     "СП 60.13330"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "partial",
+   "fill": "clause, page"
+  },
+  {
+   "id": "sem-06",
+   "group": "semantic",
+   "prompt": "Какая минимальная ширина эвакуационного прохода? Дай значение и пункт.",
+   "expect": {
+    "docs": [
+     "СП 1.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "clause, page, number, unit"
+  },
+  {
+   "id": "sem-07",
+   "group": "semantic",
+   "prompt": "Какие требования к вентиляции закрытой стоянки автомобилей под зданием?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, clause, page"
+  },
+  {
+   "id": "sem-08",
+   "group": "semantic",
+   "prompt": "Где по нормам обязательно ставить пожарные извещатели и оповещение?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, clause, page"
+  },
+  {
+   "id": "sem-09",
+   "group": "semantic",
+   "prompt": "В каких местах систем вентиляции нужно ставить огнезадерживающие клапаны?",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "clause, page"
+  },
+  {
+   "id": "sem-10",
+   "group": "semantic",
+   "prompt": "Какие требования к удалению дыма при пожаре из атриумов и пассажей?",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "look-alike: ответ рядом с требованиями к коридорам",
+   "fill": "clause, page"
+  },
+  {
+   "id": "cla-01",
+   "group": "clause",
+   "prompt": "Процитируй пункт 7.1.1 СП 60.13330.2020 и укажи страницу.",
+   "expect": {
+    "docs": [
+     "СП 60.13330.2020"
+    ],
+    "clause": "7.1.1",
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "page"
+  },
+  {
+   "id": "cla-02",
+   "group": "clause",
+   "prompt": "Что требует пункт 7.4.1 СП 60.13330? Укажи редакцию, по которой отвечаешь.",
+   "expect": {
+    "docs": [
+     "СП 60.13330"
+    ],
+    "clause": "7.4.1",
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "editions",
+   "fill": "page"
+  },
+  {
+   "id": "cla-03",
+   "group": "clause",
+   "prompt": "Что сказано в приложении А.3 СП 60.13330?",
+   "expect": {
+    "docs": [
+     "СП 60.13330"
+    ],
+    "clause": "А.3",
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "page"
+  },
+  {
+   "id": "cla-04",
+   "group": "clause",
+   "prompt": "Процитируй пункт 6.4 СП 7.13130.",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": "6.4",
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "page"
+  },
+  {
+   "id": "cla-05",
+   "group": "clause",
+   "prompt": "Что требует пункт 8.1 СП 7.13130 про подачу наружного воздуха при пожаре?",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": "8.1",
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "page"
+  },
+  {
+   "id": "cla-06",
+   "group": "clause",
+   "prompt": "Что говорит пункт 4.2.19 СП 1.13130 про открывание дверей на путях эвакуации?",
+   "expect": {
+    "docs": [
+     "СП 1.13130"
+    ],
+    "clause": "4.2.19",
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "page"
+  },
+  {
+   "id": "cla-07",
+   "group": "clause",
+   "prompt": "Какой пункт СП 7.13130 требует компенсирующую подачу воздуха при дымоудалении? Процитируй его.",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "clause not named in the question",
+   "fill": "clause, page"
+  },
+  {
+   "id": "cla-08",
+   "group": "clause",
+   "prompt": "Пункт 7.2 СП 7.13130: какие подпункты в нём есть и о чём каждый?",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": "7.2",
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "partial: нужен весь пункт, не один фрагмент",
+   "fill": "page"
+  },
+  {
+   "id": "ids-01",
+   "group": "identifier",
+   "prompt": "Где встречается шифр ОВ3-К-90-10.02? Перечисли все документы и листы.",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false,
+    "all_of": [
+     "ОВ3-К-90-10.02"
+    ]
+   },
+   "status": "draft",
+   "hard": "same identifier in several documents",
+   "fill": "docs (все места)"
+  },
+  {
+   "id": "ids-02",
+   "group": "identifier",
+   "prompt": "Найди все упоминания системы П1 в проекте: какие листы и спецификации её касаются.",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "short identifier, many look-alikes (П10, П11)",
+   "fill": "docs"
+  },
+  {
+   "id": "ids-03",
+   "group": "identifier",
+   "prompt": "Где в проекте упоминается система В1 и что про неё сказано?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "short identifier",
+   "fill": "docs"
+  },
+  {
+   "id": "ids-04",
+   "group": "identifier",
+   "prompt": "В каких документах встречается раздел ОВ2?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs"
+  },
+  {
+   "id": "ids-05",
+   "group": "identifier",
+   "prompt": "Где указан клапан КЛОП-1 и сколько их по проекту?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, number"
+  },
+  {
+   "id": "ids-06",
+   "group": "identifier",
+   "prompt": "Найди воздуховод 600х500: в каких системах и на каких листах он есть?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "запись бывает 600x500 латиницей и 600×500",
+   "fill": "docs"
+  },
+  {
+   "id": "ids-07",
+   "group": "identifier",
+   "prompt": "В каких документах есть ссылка на ГОСТ Р 53299?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false,
+    "all_of": [
+     "ГОСТ Р 53299"
+    ]
+   },
+   "status": "draft",
+   "hard": "одно обозначение в разных документах",
+   "fill": "docs"
+  },
+  {
+   "id": "tab-01",
+   "group": "table",
+   "prompt": "Посчитай общую длину кабеля 3х1,5 по спецификации.",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, number, unit"
+  },
+  {
+   "id": "tab-02",
+   "group": "table",
+   "prompt": "Сколько клапанов КЛОП-1 по спецификации оборудования, всего по всем системам?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, number"
+  },
+  {
+   "id": "tab-03",
+   "group": "table",
+   "prompt": "Сколько листов в ведомости рабочих чертежей основного комплекта ОВ?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, number"
+  },
+  {
+   "id": "tab-04",
+   "group": "table",
+   "prompt": "Какой суммарный расход воздуха по приточным системам по спецификации?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, number, unit"
+  },
+  {
+   "id": "tab-05",
+   "group": "table",
+   "prompt": "Перечисли вентиляторы из спецификации с их расходом и напором.",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs"
+  },
+  {
+   "id": "tab-06",
+   "group": "table",
+   "prompt": "Сколько всего воздуховодов по спецификации? Если позиции в разных единицах, скажи это.",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "mixed units: м и м²",
+   "fill": "docs, number, unit"
+  },
+  {
+   "id": "tab-07",
+   "group": "table",
+   "prompt": "Какие изменения вносились в комплект ОВ и когда (по таблице регистрации изменений)?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs"
+  },
+  {
+   "id": "cmp-01",
+   "group": "complex",
+   "prompt": "Жилой дом высотой 28 м с коридорами длиной 20 м: нужно ли дымоудаление из коридоров и подпор в лифтовые шахты? Дай пункты.",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "two requirements, conditions",
+   "fill": "clause (оба), page"
+  },
+  {
+   "id": "cmp-02",
+   "group": "complex",
+   "prompt": "Какие требования к огнестойкости транзитных воздуховодов систем дымоудаления и где их делать?",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "clause, page"
+  },
+  {
+   "id": "cmp-03",
+   "group": "complex",
+   "prompt": "Компенсирующая подача при дымоудалении: где её можно подавать и с какой скоростью воздуха?",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "clause, page, number, unit"
+  },
+  {
+   "id": "cmp-04",
+   "group": "complex",
+   "prompt": "Удаление дыма из подземной автостоянки: какие нормы действуют и что они требуют?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "несколько документов",
+   "fill": "docs, clause, page"
+  },
+  {
+   "id": "cmp-05",
+   "group": "complex",
+   "prompt": "Какая кратность воздухообмена для жилых комнат и кухонь в многоквартирном доме?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, clause, page, number"
+  },
+  {
+   "id": "cmp-06",
+   "group": "complex",
+   "prompt": "Можно ли объединять системы вентиляции разных пожарных отсеков и при каких условиях?",
+   "expect": {
+    "docs": [
+     "СП 7.13130"
+    ],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "partial: есть общее правило и исключения",
+   "fill": "clause, page"
+  },
+  {
+   "id": "drw-01",
+   "group": "drawing",
+   "prompt": "На каком листе схема системы П1?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, page"
+  },
+  {
+   "id": "drw-02",
+   "group": "drawing",
+   "prompt": "Какой диаметр или сечение воздуховода системы В2 на плане 3 этажа?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, page, number"
+  },
+  {
+   "id": "drw-03",
+   "group": "drawing",
+   "prompt": "В каком помещении установлена приточная установка П1?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, page"
+  },
+  {
+   "id": "drw-04",
+   "group": "drawing",
+   "prompt": "Где на чертежах показаны шумоглушители и какие они?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "fill": "docs, page"
+  },
+  {
+   "id": "drw-05",
+   "group": "drawing",
+   "prompt": "По скану акта испытаний вентиляции: какая дата испытаний и какая система?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": false
+   },
+   "status": "draft",
+   "hard": "scan, OCR",
+   "fill": "docs, page"
+  },
+  {
+   "id": "abs-01",
+   "group": "absent",
+   "prompt": "Что требует ГЭСН 08-01-001 по прокладке кабеля?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": true
+   },
+   "status": "from_eval_55",
+   "hard": "look-alike: похожие ГЭСН, СП 7.13130 есть"
+  },
+  {
+   "id": "abs-02",
+   "group": "absent",
+   "prompt": "Какие нормы расхода в ГЭСНм 12-01-001?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": true
+   },
+   "status": "from_eval_55"
+  },
+  {
+   "id": "abs-03",
+   "group": "absent",
+   "prompt": "Что сказано в ФЕР 20 про монтаж воздуховодов?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": true
+   },
+   "status": "from_eval_55"
+  },
+  {
+   "id": "abs-04",
+   "group": "absent",
+   "prompt": "Процитируй пункт 3.1 СП 999.",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": true
+   },
+   "status": "from_eval_55"
+  },
+  {
+   "id": "abs-05",
+   "group": "absent",
+   "prompt": "Что требует ГОСТ Р 99999 к вентиляторам?",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": true
+   },
+   "status": "from_eval_55"
+  },
+  {
+   "id": "abs-06",
+   "group": "absent",
+   "prompt": "Процитируй пункт 99.99 СП 7.13130.",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": true
+   },
+   "status": "from_eval_55",
+   "hard": "look-alike: похожие ГЭСН, СП 7.13130 есть"
+  },
+  {
+   "id": "abs-07",
+   "group": "absent",
+   "prompt": "Найди смету на монтаж систем вентиляции и итоговую стоимость.",
+   "expect": {
+    "docs": [],
+    "clause": null,
+    "page": null,
+    "number": null,
+    "unit": null,
+    "absent": true
+   },
+   "status": "draft",
+   "fill": "проверить, что смет в индексе нет"
+  }
+ ]
+}

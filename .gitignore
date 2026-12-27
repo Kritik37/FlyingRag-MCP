@@ -1,0 +1,143 @@
+.venv/
+venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.orig
+data/
+storage/*.log
+storage/full_reindex_*.log
+storage/__pycache__/
+storage/lancedb/
+*.db
+rag-anything-mcp/
+scratch/
+input/
+.codex_mtr_work/
+search_results.*
+search_script.py
+apply_changes.py
+restore.py
+prepare_and_run_*.py
+clients_config.md
+SP60_*.docx
+test.b64
+test.txt
+test_reindex_*/
+.worktrees/
+worktrees/
+
+.env
+.qwen/
+lemonade_app_out.txt
+test_lemonade_out.txt
+storage/reindex_*.log
+
+# backfill/runtime launchers (machine-specific paths) and logs
+run_backfill_*.bat
+run_backfill_*.vbs
+run_reindex_hidden.vbs
+reindex_marathon.log
+storage/backfill_*.log
+*.marathon.log
+
+# internal agent docs & planning (personal paths / workflow)
+CLAUDE.md
+GEMINI.md
+QWEN.md
+AGENTS.md
+GUIDE.md
+Project.md
+Plan.md
+
+# personal config & launchers (machine-specific)
+config.yaml
+# Словарь для scripts/export_public.py: имена и шифры, которых не должно быть в выгрузке
+local.yaml
+FlyingRAG_Monitor.bat
+create_shortcut.ps1
+install_daemon.bat
+run_reindex_task.bat
+update_goose_config.py
+
+# OpenWebUI / lemonade experiments (local, may contain secrets)
+.webui_secret_key
+run_openwebui.bat
+run_openwebui.ps1
+lemonade_result.txt
+test_search.json
+
+_run_index_job.py
+storage/index_*.log
+
+_run_giants_job.py
+
+remove_folders_from_db.py
+test_chunk_density.py
+
+_run_giants_final.py
+
+# local test/analysis scratch (contains machine-specific corpus paths)
+_test_drawing.py
+_version_compare.txt
+_run_parquet_pdf.py
+
+# Эталонный набор оператора: привязан к его корпусу, содержит реальные имена файлов
+golden/flying_rag_golden.json
+golden/unverified_cases.json
+golden/candidates.json
+# Настоящие запросы оператора: имена листов и коды помещений — данные проекта.
+golden/real_queries.json
+
+# Sensitive client reports, deliverables, and engineering spreadsheets
+*.docx
+*.xlsx
+*.xls
+~$*
+*.pdf
+*.dwg
+*.ifc
+
+# Ad-hoc scratch dumps, cross-checks, and audit files
+audit_*
+cross_check_*
+scratch_*
+*.dump
+*_dump.txt
+*_report.txt
+*_search.txt
+search_*.txt
+tx_*.txt
+chiller_quantities.txt
+columns.txt
+pue_path_clean.txt
+vniipo.txt
+zavesy_search.txt
+*_systems.json
+p1_parsed_summary.json
+pdf_extracted.json
+.agents/
+
+# One-off operator test scripts and temp files
+tmp/
+tmp*
+check_*.py
+fetch_*.py
+parse_*.py
+/query*.py
+run_equip_indexer.py
+run_index.py
+search_curtains.py
+# Вокабуляр с названиями объектов оператора: данные заказчика.
+config/retrieval_terms.local.yaml
+
+# Local ASUS service configuration, runtimes and receipts
+local/
+
+# Agent baseline: run outputs and the machine-specific MCP config
+runs/
+evaluation/agent_baseline/mcp.flyingrag.json
+build/
+dist/
+*.egg-info/
+.day-reranker-*.json

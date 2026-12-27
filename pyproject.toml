@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=70.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flying-rag-mcp"
+version = "1.0.0"
+description = "Local MCP server for hybrid search over Russian construction norms and project documentation"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+# Scanned PDFs: the Tesseract binary itself is installed separately.
+ocr = ["pytesseract>=0.3.10", "pypdfium2>=4.0.0"]
+# Visual page search with a local ColQwen2; the Jina backend needs none of this.
+colpali = ["colpali-engine>=0.3", "torch>=2.2", "pillow>=10"]
+# Engineering rules extraction (search_rules) through an OpenAI-compatible LLM.
+rules = ["langextract[openai]>=1.0.0"]
+# Markdown tables in IFC dumps; without it plain markdown is produced.
+ifc = ["tabulate>=0.9"]
+
+[project.scripts]
+flying-rag-mcp = "main:main"
+flying-rag-index = "indexer:main"
+flying-rag-demo = "rag_server.demo:main"
+
+[tool.setuptools]
+py-modules = [
+    "main", "indexer", "config_loader", "http_local", "reindex_all",
+    "backfill_rules", "backup_rules", "build_table_parquet", "dedup_report",
+    "monitor_gui",
+]
+
+[tool.setuptools.packages.find]
+include = [
+    "chunker*", "embedder*", "parsers*", "rag_server*",
+    "scheduler*", "storage*", "structured_values*", "watcher*",
+]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.package-data]
+chunker = ["vocab/9b5ad71b2ce5302211f9c61530b329a4922fc6a4"]
+
+# Files the code reads from beside itself in a checkout. An installed package
+# finds them under <environment>/share/flying-rag-mcp (config_loader.shared_file).
+[tool.setuptools.data-files]
+"share/flying-rag-mcp" = ["config.example.yaml"]
+"share/flying-rag-mcp/config" = ["config/retrieval_terms.yaml"]

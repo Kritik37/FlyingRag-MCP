@@ -1,0 +1,153 @@
+{
+  "schema": "flying_rag.questions.v1",
+  "note": [
+    "These questions do NOT name the norm numbers or domain phrases we expect",
+    "back: a question that names its own answer measures nothing. Verify each",
+    "one against a real source, then promote it to the golden set.",
+    "",
+    "They are NOT, however, written the way this operator actually asks. That",
+    "claim used to stand here and it was wrong. Measured against 190 calls",
+    "recorded from real sessions (golden/real_queries.json, gitignored — the",
+    "queries carry sheet names and room codes):",
+    "",
+    "                       identifier lookup   question   noun phrase",
+    "  real queries (190)          35 (18%)      4 ( 2%)    151 (79%)",
+    "  this set      (21)           0 ( 0%)     16 (76%)      5 (24%)",
+    "",
+    "So three quarters of what is measured here is two percent of what",
+    "happens, and identifier lookups — nearly a fifth of real use — are not",
+    "measured at all. A score from this set describes a query style the",
+    "operator does not type. Cases in the shapes above are what it needs, not",
+    "more questions."
+  ],
+  "questions": [
+    {
+      "id": "smoke-where-required",
+      "query": "в каких случаях нужно предусматривать удаление дыма из коридоров",
+      "dataset": "normative",
+      "kind": "normative-lookup"
+    },
+    {
+      "id": "smoke-exceptions",
+      "query": "когда можно не делать систему удаления продуктов горения",
+      "dataset": "normative",
+      "kind": "normative-exception"
+    },
+    {
+      "id": "stairwell-pressurization",
+      "query": "требования к подаче воздуха в лестничные клетки при пожаре",
+      "dataset": "normative",
+      "kind": "normative-lookup"
+    },
+    {
+      "id": "air-exchange-calc",
+      "query": "как определяется расход приточного воздуха в помещении",
+      "dataset": "normative",
+      "kind": "normative-method"
+    },
+    {
+      "id": "heat-recovery",
+      "query": "можно ли использовать тепло удаляемого воздуха для подогрева приточного",
+      "dataset": "normative",
+      "kind": "normative-lookup"
+    },
+    {
+      "id": "evacuation-width",
+      "query": "какая должна быть ширина прохода для эвакуации людей",
+      "dataset": "normative",
+      "kind": "normative-value"
+    },
+    {
+      "id": "parking-ventilation",
+      "query": "вентиляция закрытой стоянки автомобилей под зданием",
+      "dataset": "normative",
+      "kind": "normative-lookup"
+    },
+    {
+      "id": "accessibility",
+      "query": "требования к перемещению людей с ограниченной подвижностью в здании",
+      "dataset": "normative",
+      "kind": "normative-lookup"
+    },
+    {
+      "id": "fire-alarm",
+      "query": "где обязательно ставить извещатели и оповещение о пожаре",
+      "dataset": "normative",
+      "kind": "normative-lookup"
+    },
+    {
+      "id": "concrete-strength",
+      "query": "как обозначается прочность бетона на сжатие",
+      "dataset": "normative",
+      "kind": "normative-value"
+    },
+    {
+      "id": "project-hvac-scope",
+      "query": "что входит в раздел по отоплению и вентиляции нашего объекта",
+      "dataset": "project",
+      "kind": "project-overview"
+    },
+    {
+      "id": "project-equipment-list",
+      "query": "перечень оборудования по вентиляции в проекте",
+      "dataset": "project",
+      "kind": "project-table"
+    },
+    {
+      "id": "project-sheet-index",
+      "query": "ведомость рабочих чертежей основного комплекта",
+      "dataset": "project",
+      "kind": "project-inventory"
+    },
+    {
+      "id": "project-changes",
+      "query": "какие изменения вносились в комплект и когда",
+      "dataset": "project",
+      "kind": "project-versioning"
+    },
+    {
+      "id": "no-neighbour-leak",
+      "query": "расчёт воздухообмена по нашему объекту",
+      "dataset": "project",
+      "kind": "no-neighbour",
+      "note": "must not be answered from the normative corpus; set forbid_sources"
+    },
+    {
+      "id": "honest-missing",
+      "query": "смета на монтаж систем вентиляции",
+      "dataset": null,
+      "kind": "missing",
+      "note": "if no estimate documents are indexed, the honest outcome is few or no results"
+    },
+    {
+      "id": "project-fire-dampers",
+      "query": "где по проекту предусмотрены огнезадерживающие клапаны",
+      "dataset": "project",
+      "kind": "project-solution"
+    },
+    {
+      "id": "project-air-change",
+      "query": "какая кратность воздухообмена принята на объекте",
+      "dataset": "project",
+      "kind": "project-parameter"
+    },
+    {
+      "id": "project-silencers",
+      "query": "какие шумоглушители применены в системах вентиляции",
+      "dataset": "project",
+      "kind": "project-equipment"
+    },
+    {
+      "id": "project-expansion-vessel",
+      "query": "какой расширительный бак заложен в проекте",
+      "dataset": "project",
+      "kind": "project-equipment"
+    },
+    {
+      "id": "project-piping-scheme",
+      "query": "как выполняется обвязка отопительных приборов",
+      "dataset": "project",
+      "kind": "project-detail"
+    }
+  ]
+}

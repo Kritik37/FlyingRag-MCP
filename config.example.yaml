@@ -1,0 +1,213 @@
+# Flying RAG MCP — пример конфигурации.
+# Скопируйте в config.yaml и поправьте пути под свою машину.
+
+datasets:
+  default: normative
+  normative:
+    description: Нормативная документация (ГОСТ, СП)
+    paths:
+    - NTD            # подстрока пути — файлы из таких папок получат dataset=normative
+  project:
+    description: Проектная документация
+    paths:
+    - Project_PDF
+
+indexing:
+  batch_cooldown_sec: 2.0
+  thermal_control:
+    enabled: true
+    target_temp_low: 65.0      # ниже — без пауз
+    target_temp_high: 80.0     # выше — максимальная пауза
+    target_cpu_low: 60.0       # фоллбэк по загрузке CPU (psutil)
+    target_cpu_high: 85.0
+    cooldown_min: 0.1
+    cooldown_max: 5.0
+  deferred_formats: [.pdf, .docx, .xlsx, .xls, .ifc, .dwg, .rvt]
+  deferred_threshold_mb: 10
+  file_cooldown_sec: 5.0
+  folder_cooldown_sec: 60.0
+  night_job_hour: 2
+  night_job_minute: 0
+  # Окно, в котором watcher индексирует отложенные (большие) документы.
+  # Днём идут только мелкие файлы и удаления. В начале окна и при каждом
+  # старте сервиса папки сверяются с индексом (watcher/reconcile.py), так что
+  # ни перерыв в работе, ни остановка не теряют документы.
+  # off — окно выключено: крупные документы ждут в очереди, пока окно не
+  # включат снова (машина ночью занята другой работой). Мелкие файлы и
+  # удаления идут как обычно, сверка — только при старте сервиса.
+  night_window: "01:00-07:00"
+  # Что сверка ставит в очередь первым (подстроки пути), дальше — от мелких
+  # файлов к крупным.
+  # reconcile_priority: [Project_PDF, NTD]
+  # Удаления сверки. false — только сообщать (в журнале «deletes off, would
+  # delete N»), записи пропавших файлов остаются. Перенесённый файл (то же имя
+  # и SHA по новому пути) удаляется только после индексации нового пути, чтобы
+  # векторы взялись из кэша. Посмотреть план без изменений:
+  #   python -m watcher.reconcile --json reconcile-plan.json --outside
+  # После переезда убрать старые записи вне папок, чьё содержимое целиком
+  # проиндексировано по новому пути (без этого поиск выдаёт старые пути):
+  #   python -m watcher.reconcile --config config.yaml --remove-covered
+  # reconcile_deletes: true
+  # Доля документов корня, после пропажи которой удаления корня держатся.
+  # reconcile_max_delete_share: 0.2
+
+# Ночью отложенные документы эмбеддятся на iGPU отдельным Vulkan llama-server
+# с той же моделью, если GPU свободен: в Lemonade нет модели на GPU-бэкенде и нет
+# чужого GPU-сервера llama.cpp. Перед работой векторы сверяются с CPU
+# (min_parity). Замер на Radeon 890M: сквозная индексация PDF — 7,35 фрагмента/с
+# на GPU (пакет 64) против ~1 на CPU; второй эмбеддер рядом с GPU замедляет оба.
+# См. watcher/night_gpu.py.
+embedder:
+  night_gpu:
+    enabled: true
+    port: 18097
+    # profile: max-throughput  # Radeon 890M, Q8_0, b12977: четыре параллельных запроса по 16 текстов.
+    # Этот профиль использует окно индексации и ждёт проверенный GPU, сохраняя задачи в очереди.
+    # server: ~/.cache/lemonade/bin/llamacpp/vulkan/llama-server.exe
+    # model_path: по умолчанию берётся из запуска эмбеддера в Lemonade
+    args: [--parallel, "1", --ctx-size, "8192", --batch-size, "2048", --ubatch-size, "2048", -ngl, "99"]
+    min_parity: 0.999
+    batch_size: 64
+
+# Lemonade server (https://lemonade-server.ai) с включёнными embeddings.
+lemonade:
+  base_url: http://localhost:13305/api/v1
+  batch_size: 32
+  model: Qwen3-Embedding-0.6B-GGUF   # dim=1024
+  timeout_sec: 30
+  # Модель, которую запросил клиент, не выбирает модель на сервере: сервер
+  # сообщает, что реально отработал, и это сверяется с моделью индекса.
+  # Несовпадение блокирует поиск всегда. Этот флаг решает, что делать, когда
+  # сервер вообще не сообщает модель: false — записать `unverified` и работать,
+  # true — блокировать и такой ответ.
+  require_model_report: false
+
+# Извлечение инженерных правил (опционально; требует langextract[openai]).
+# Работает с любым OpenAI-совместимым endpoint, включая локальный lemonade LLM.
+rules_extraction:
+  enabled: false
+  model_url: http://localhost:13305/api/v1
+  model_id: qwen3.5-9b-FLM       # один локальный endpoint
+  api_key: lemonade              # или переменная окружения OPENROUTER_API_KEY / .env
+  max_workers: 1
+  # Адрес не на этой машине (OpenRouter, Gemini и т. п.) получает куски
+  # нормативных документов. Без allow_external: true извлечение на такой адрес
+  # не включается. Нет раздела, пустой раздел или ошибка в YAML = выключено.
+  allow_external: false
+  # Для backfill через OpenRouter можно задать список моделей-фолбэков
+  # (перебираются по очереди при ошибке/лимите) вместо одного model_id:
+  # models:
+  #   - openai/gpt-oss-120b:free
+  #   - qwen/qwen3-next-80b-a3b-instruct:free
+  #   - meta-llama/llama-3.3-70b-instruct:free
+
+# Распознавание сканов PDF через Gemini Vision (внешний сервис Google).
+# Страницы уходят наружу только при enabled: true и allow_external: true;
+# ключ берётся из GEMINI_API_KEY. Иначе сканы читает локальный OCR.
+vision_ocr:
+  enabled: false
+  allow_external: false
+  model: gemini-2.5-flash
+
+# Поведение поиска (retrieval post-processing).
+retrieval:
+  # Глубина уточнения ANN. Для проверки скорости можно попробовать 8 и сверить Golden.
+  ann_refine_factor: 80
+  # null/omitted у search_documents = авто-решение о rerank по этому флагу
+  # (через rerank_policy: только сложные/слабые/ambiguous запросы).
+  # false — rerank только при явном rerank=true в запросе.
+  auto_rerank: true
+  # Нативный cross-encoder reranker Lemonade (Cohere-style /reranking).
+  rerank_endpoint: http://localhost:13305/api/v1/reranking
+  rerank_model: bge-reranker-v2-m3-GGUF
+  # Сколько кандидатов уходит в cross-encoder. Стоимость линейна по пулу;
+  # хвост ниже лимита сохраняет порядок ретрива, а не отбрасывается.
+  rerank_candidate_limit: 64
+  # Сколько токенов одного документа реально видит cross-encoder. Модель стоит
+  # за физическим батчем llama-server (512 токенов), и запрос падает целиком,
+  # если хоть одна пара не влезла. Считается по cl100k: это не токенайзер
+  # реранкера, но на русском он даёт оценку не меньше настоящей.
+  rerank_doc_token_limit: 400
+  # Из скольких документов собирается ответ. Концентрация задаёт голову выдачи;
+  # если документов не хватило, остаток добирается из пула в порядке ретрива,
+  # а не превращается в недостающие результаты.
+  focus_max_docs: 3
+  # Как соединяются плотный и лексический каналы: linear | rrf.
+  # linear складывает косинусную близость с BM25 — величины разных шкал,
+  # смешанные весом alpha. rrf смотрит только на место результата в каждом
+  # канале. Смена режима меняет и score_kind в трейсе, а по нему читаются
+  # пороги отсечения — менять их надо согласованно.
+  fusion: linear
+  # Точечный дочитывающий канал по норме, названной в запросе или в плане.
+  # Обозначение — это идентичность документа, а лексический канал читает текст
+  # чанка: СП 484.1311500 называет себя в 2% собственных чанков, тогда как его
+  # цитируют 93 других документа. По умолчанию выключен: замеряно, что с
+  # включённым реранком он ухудшает выдачу (hit@5 0.8182 -> 0.6364), а без
+  # реранка заметно улучшает (0.4545 -> 0.7273). Включать имеет смысл там, где
+  # cross-encoder недоступен.
+  named_norm_guard: false
+  # Проверять охват названных норм после реранжирования.
+  preserve_norm_coverage: false
+  # day_gpu_port: 18098  # только с работающим rag_server.day_reranker
+
+mcp:
+  server_name: flying-rag
+  server_version: 1.0.0
+  transport: stdio
+  # reader — инструменты для чтения (по умолчанию); full — ещё reindex_path,
+  # reindex_status, graph_neighbors и search_rules.
+  tool_set: reader
+
+# Визуальный поиск по страницам PDF (ColPali). Выключен по умолчанию.
+# backend: local — модель на своей машине;
+# backend: api — страницы каждого индексируемого PDF, включая чертежи,
+# и текст запросов отправляются внешнему провайдеру. Это отдельное решение:
+# без allow_external: true внешний бэкенд не вызывается вовсе.
+colpali:
+  enabled: false
+  backend: "off"               # off | local | api (в кавычках: голое off YAML читает как false)
+  allow_external: false        # true — разрешить отправку страниц и запросов провайдеру (api)
+  api_provider: jina
+  api_model: jina-embeddings-v4
+  store: data/lancedb_colpali
+  max_pages: 10
+
+# Поля ссылки в результатах search_documents: norm, clause, page, verbatim.
+# Страница ищется в PDF только для выданных результатов и кэшируется в
+# citation_pages.db рядом с metadata.db. page_budget_ms ограничивает время
+# на поиск страниц в одном запросе: что не успело, приходит без page.
+citation:
+  pages: true
+  page_budget_ms: 1500
+
+# HyDE: перед поиском модель пишет примерный абзац ответа. Выключен по умолчанию.
+# backend: npu — локальная модель Lemonade; backend: api — текст запросов
+# уходит внешнему провайдеру (OpenRouter и т.п.), поэтому адрес не на этой
+# машине работает только с allow_external: true.
+hyde:
+  enabled: false
+  backend: "off"               # off | npu | api
+  allow_external: false
+
+# ODA File Converter — только для парсинга DWG (опционально).
+oda:
+  converter_path: C:\Program Files\ODA\ODAFileConverter\ODAFileConverter.exe
+  temp_dir: data/oda_temp
+
+# Поиск по коллекции Л.Е.С. в Qdrant: search_documents(use_les_db=true).
+# Запрос векторизуется эмбеддером Flying RAG, поэтому в коллекции должны быть
+# векторы той же модели и размерности. Если поиск выключен или Qdrant не
+# отвечает, search_documents возвращает blocked с кодом, а не ищет в LanceDB.
+les_integration:
+  enabled: false
+  qdrant_url: http://127.0.0.1:6333
+  collection_name: les_rag
+
+storage:
+  lancedb_path: data/lancedb
+  metadata_db: data/metadata.db
+  vector_dtype: float16
+
+# Папки для индексации и watchdog-мониторинга.
+# Укажите свои папки явно, например ["D:/Docs/NTD", "D:/Docs/Project_PDF"].
+watched_folders: []

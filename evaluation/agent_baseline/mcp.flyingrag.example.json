@@ -1,0 +1,13 @@
+{
+  "_comment": "Скопируйте в mcp.flyingrag.json и замените C:\\FlyingRAG на корень установки. Мост stdio ходит в работающий P2 по loopback с токеном чтения.",
+  "mcpServers": {
+    "flying-rag": {
+      "command": "C:\\FlyingRAG\\local\\runtime\\p2\\Scripts\\python.exe",
+      "args": [
+        "-I", "-B", "C:\\FlyingRAG\\rag_server\\stdio_bridge.py",
+        "--url", "http://127.0.0.1:38093/mcp",
+        "--token-file", "C:\\FlyingRAG\\local\\p2-state\\flyingrag_mcp_38093.token.json"
+      ]
+    }
+  }
+}
